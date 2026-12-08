@@ -1,0 +1,42 @@
+.app-shell {
+    display: grid;
+    grid-template-columns: clamp(12rem, 10vw, 17rem) minmax(0, 1fr);
+    min-height: 100vh;
+}
+
+.app-sidebar {
+    min-width: 0;
+    min-height: 100vh;
+}
+
+.app-sidebar app-navbar {
+    display: block;
+    height: 100%;
+}
+
+.app-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 100vh;
+}
+
+.main-content {
+    flex: 1;
+}
+
+@media (max-width: 767.98px) {
+    .app-shell {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .app-sidebar {
+        min-height: 0;
+    }
+
+    .app-main {
+        min-height: 0;
+        flex: 1;
+    }
+}

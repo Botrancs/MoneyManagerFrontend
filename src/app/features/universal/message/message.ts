@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, inject, OnDestroy, OnInit } from '@angular/core';
-import { Msg } from '../../core/models/message.model';
-import { MessageService } from '../../core/services/message';
+import { Msg } from '../../../core/models/message.model';
+import { MessageService } from '../../../core/services/message';
 import { Subscription } from 'rxjs';
 
 @Component({

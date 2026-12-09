@@ -1,9 +1,9 @@
 import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { Header } from './features/header/header';
-import { Footer } from './features/footer/footer';
-import { Message } from './features/message/message';
-import { Navbar } from './features/navbar/navbar';
+import { Header } from './features/universal/header/header';
+import { Footer } from './features/universal/footer/footer';
+import { Message } from './features/universal/message/message';
+import { Navbar } from './features/universal/navbar/navbar';
 
 @Component({
   imports: [RouterOutlet, Header, Footer, Message, Navbar],

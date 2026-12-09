@@ -27,6 +27,10 @@ export class Navbar implements OnInit, OnDestroy {
     });
   }
 
+  logout(): void {
+    this.auth.logout();
+  }
+
   ngOnDestroy(): void {
     this.userSubscription?.unsubscribe();
   }

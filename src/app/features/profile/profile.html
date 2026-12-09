@@ -1,0 +1,130 @@
+<div class="container-fluid">
+  <div class="mb-4">
+    <h2 class="mb-0 fw-bold">Profile settings</h2>
+    <p class="text-body-secondary mb-0">Managing Personal Information and Passwords</p>
+  </div>
+
+  @if (isLoading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+  } @else {
+    <div class="row g-4">
+      <div class="col-12 col-lg-6">
+        <div class="card shadow-sm border-0 bg-body-tertiary h-100">
+          <div class="card-header bg-transparent border-bottom py-3">
+            <h5 class="mb-0 fw-bold d-flex align-items-center gap-2">
+              <i class="bi bi-person-badge text-primary"></i> Personal data
+            </h5>
+          </div>
+
+          <div class="card-body">
+            @if (profileSuccess()) {
+              <div class="alert alert-success">{{ profileSuccess() }}</div>
+            }
+            @if (profileError()) {
+              <div class="alert alert-danger">{{ profileError() }}</div>
+            }
+
+            <form [formGroup]="profileForm" (ngSubmit)="onUpdateProfile()">
+              <div class="mb-3">
+                <label for="profName" class="form-label fw-semibold">Name</label>
+                <input
+                  type="text"
+                  id="profName"
+                  class="form-control"
+                  formControlName="name"
+                />
+              </div>
+
+              <div class="mb-3">
+                <label for="profEmail" class="form-label fw-semibold">E-mail</label>
+                <input
+                  type="email"
+                  id="profEmail"
+                  class="form-control"
+                  formControlName="email"
+                />
+              </div>
+
+              @if (userProfile()?.created_at) {
+                <div class="mb-3 text-body-secondary small">
+                  <i class="bi bi-calendar-check me-1"></i>
+                  Registration date: {{ userProfile()?.created_at | date: 'yyyy. MM. dd.' }}
+                </div>
+              }
+
+              <button type="submit" class="btn btn-primary" [disabled]="profileLoading()">
+                @if (profileLoading()) {
+                  <span class="spinner-border spinner-border-sm me-2"></span>
+                }
+                Saving data
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Kártya: Jelszó módosítása -->
+      <div class="col-12 col-lg-6">
+        <div class="card shadow-sm border-0 bg-body-tertiary h-100">
+          <div class="card-header bg-transparent border-bottom py-3">
+            <h5 class="mb-0 fw-bold d-flex align-items-center gap-2">
+              <i class="bi bi-shield-lock text-warning"></i> Change password
+            </h5>
+          </div>
+
+          <div class="card-body">
+            @if (passwordSuccess()) {
+              <div class="alert alert-success">{{ passwordSuccess() }}</div>
+            }
+            @if (passwordError()) {
+              <div class="alert alert-danger">{{ passwordError() }}</div>
+            }
+
+            <form [formGroup]="passwordForm" (ngSubmit)="onChangePassword()">
+              <div class="mb-3">
+                <label for="oldPass" class="form-label fw-semibold">Old password</label>
+                <input
+                  type="password"
+                  id="oldPass"
+                  class="form-control"
+                  formControlName="oldPassword"
+                />
+              </div>
+
+              <div class="mb-3">
+                <label for="newPass" class="form-label fw-semibold">New password</label>
+                <input
+                  type="password"
+                  id="newPass"
+                  class="form-control"
+                  formControlName="newPassword"
+                />
+              </div>
+
+              <div class="mb-3">
+                <label for="confNewPass" class="form-label fw-semibold">Confirm new password</label>
+                <input
+                  type="password"
+                  id="confNewPass"
+                  class="form-control"
+                  formControlName="confirmNewPassword"
+                />
+              </div>
+
+              <button type="submit" class="btn btn-warning" [disabled]="passwordLoading()">
+                @if (passwordLoading()) {
+                  <span class="spinner-border spinner-border-sm me-2"></span>
+                }
+                Update password
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

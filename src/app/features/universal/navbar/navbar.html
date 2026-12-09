@@ -1,64 +1,39 @@
-<nav class="navbar navbar-expand-md sidebar-nav bg-body-tertiary">
-  <div class="container-fluid">
-    <a class="navbar-brand" href="#">Navbar
+<aside
+  class="app-sidebar offcanvas-lg offcanvas-start"
+  id="appSidebar"
+  tabindex="-1"
+  aria-labelledby="appSidebarTitle"
+  >
 
-      @if (isLoggedIn) {
-        - {{loggedUser}}
-      }
+  <div class="sidebar-body">
+    <div class="sidebar-brand">
+      <span class="sidebar-title" id="appSidebarTitle">
+        <i class="bi bi-lightning-charge-fill fs-4" aria-hidden="true"></i>
+        <span class="fs-5 fw-semibold text-truncate">{{ appTitle }}</span>
+      </span>
 
-    </a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarNav">
-      <ul class="navbar-nav">
-        
-        @if (!isLoggedIn) {
-
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/home" routerLinkActive="active">Home</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/login" routerLinkActive="active">Login</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/registration" routerLinkActive="active">Registration</a>
-        </li>
-
-        }
-        @else {
-
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/wallets" routerLinkActive="active">Wallets</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/transaction" routerLinkActive="active">Transactions</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/rec-trans" routerLinkActive="active">Reccurring transactions</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/categories" routerLinkActive="active">Categories</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/calendar" routerLinkActive="active">Calendar</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/stats" routerLinkActive="active">Statistics</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/profile" routerLinkActive="active">Profile</a>
-        </li>
-        <li class="nav-item">
-          <button type="button" class="nav-link text-danger btn btn-link" (click)="logout()">
-            Logout
-          </button>
-        </li>
-        }
-      </ul>
+      <button
+        type="button"
+        class="btn-close btn-close-white ms-auto d-lg-none"
+        (click)="closeDrawer()"
+        aria-label="Close navigation"
+        >
+      </button>
     </div>
+
+    <nav class="sidebar-nav nav flex-column" aria-label="Main navigation">
+      @for (item of items; track item.path) {
+        <a
+          class="sidebar-link"
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          (click)="closeDrawer()"
+          >
+          <i class="bi {{ item.icon }}" aria-hidden="true"></i>
+          <span class="text-truncate">{{ item.label }}</span>
+        </a>
+      }
+    </nav>
   </div>
-</nav>
+</aside>

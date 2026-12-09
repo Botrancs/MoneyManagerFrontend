@@ -1,11 +1,9 @@
 <div class="app-shell">
-    <aside class="app-sidebar">
-        <app-navbar></app-navbar>
-    </aside>
+    <app-navbar [appTitle]="title"></app-navbar>
     <div class="app-main">
-        <app-header [appTitle]="title()"></app-header>
+        <app-header></app-header>
 
-        <main class="main-content container-fluid py-4">
+        <main class="app-content">
             <app-message></app-message>
             <router-outlet/>
         </main>

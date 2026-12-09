@@ -1,1 +1,16 @@
 /* You can add global styles to this file, and also import other style files */
+:root {
+  --app-header-height: 3.5rem;   /* Cool thing, you can target components and everything from here */
+  --app-sidebar-width: 280px;    /* Turns out I don't have to have 9 tabs open to do CSS now */
+  --app-sidebar-bg: #1c2531;
+  --app-footer-height: 2.25rem;
+}
+
+/* Cool transition since it flashbanged me too many times */
+body {
+  transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body { transition: none; }
+}

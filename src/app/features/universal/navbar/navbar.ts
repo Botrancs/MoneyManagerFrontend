@@ -1,37 +1,50 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, ChangeDetectionStrategy, DOCUMENT, inject, Input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { Subscription } from 'rxjs';
-import { AuthService } from '../../../core/services/auth';
+
+interface NavItem {
+  label: string;
+  icon: string;
+  path: string;
+}
+
+/** Minimal typing for the Bootstrap JS bundle cuz it breaks */
+interface BootstrapJs {
+  Offcanvas?: {
+    getInstance(element: Element | null): { hide(): void } | null;
+  };
+}
 
 @Component({
   selector: 'app-navbar',
   imports: [RouterLink, RouterLinkActive],
   templateUrl: './navbar.html',
   styleUrl: './navbar.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Navbar implements OnInit, OnDestroy {
 
-  constructor(
-    private auth: AuthService
-  ){}
+export class Navbar{
 
-  isLoggedIn: boolean = false;
-  loggedUser: string = '';
+  @Input() appTitle:string = '';
 
-  private userSubscription?: Subscription;
+  constructor(){}
 
-  ngOnInit(): void {
-    this.userSubscription = this.auth.currentUser$.subscribe(user => {
-      this.isLoggedIn = !!user && this.auth.isLoggedIn();
-      this.loggedUser = user?.name ?? '';
-    });
+  protected readonly items: NavItem[] = [
+    { label: 'Dashboard Overview',     icon: 'bi-speedometer2',   path: '/dashboard' },
+    { label: 'Recurring Transactions', icon: 'bi-clock-history',  path: '/recurring-transactions' },
+    { label: 'Transaction History',    icon: 'bi-receipt',        path: '/transactions' },
+    { label: 'Account Balances',       icon: 'bi-wallet2',        path: '/accounts' },
+    { label: 'Budget Planning',        icon: 'bi-piggy-bank',     path: '/budgets' },
+    { label: 'Category Management',    icon: 'bi-tags',           path: '/categories' },
+    { label: 'Financial Reports',      icon: 'bi-graph-up-arrow', path: '/reports' },
+    { label: 'Settings & Preferences', icon: 'bi-gear-fill',      path: '/settings' },
+  ];
+
+  private readonly document = inject(DOCUMENT);
+
+  protected closeDrawer(): void {
+    const bootstrap = (globalThis as { bootstrap?: BootstrapJs }).bootstrap;
+
+    bootstrap?.Offcanvas?.getInstance(this.document.getElementById('appSidebar'))?.hide();
   }
 
-  logout(): void {
-    this.auth.logout();
-  }
-
-  ngOnDestroy(): void {
-    this.userSubscription?.unsubscribe();
-  }
 }

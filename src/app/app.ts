@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Header } from './features/universal/header/header';
 import { Footer } from './features/universal/footer/footer';
@@ -10,9 +10,10 @@ import { Navbar } from './features/universal/navbar/navbar';
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
-  protected readonly title = signal('Money Manager');
+  protected readonly title = 'Money Manager';
   protected readonly cmpny = 'Bajai SZC Türr István Technikum';
   protected readonly athr = 'BBL, MZ';
 }

@@ -1,3 +1,11 @@
+:host {
+    display: block;
+}
+
+.app-footer {
+    height: var(--app-footer-height, 2.25rem);
+}
+
 p {
     text-align: center;
     font-size: 70%;

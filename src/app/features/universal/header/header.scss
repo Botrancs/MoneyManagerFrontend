@@ -1,0 +1,11 @@
+:host {
+  display: block;
+}
+
+.app-header {
+  height: var(--app-header-height, 3.5rem);
+}
+
+.user-name {
+  max-width: 12rem;
+}

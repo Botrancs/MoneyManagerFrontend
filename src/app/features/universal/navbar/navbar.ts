@@ -37,6 +37,7 @@ export class Navbar{
     { label: 'Category Management',    icon: 'bi-tags',           path: '/categories' },
     { label: 'Financial Reports',      icon: 'bi-graph-up-arrow', path: '/reports' },
     { label: 'Settings & Preferences', icon: 'bi-gear-fill',      path: '/settings' },
+    { label: 'Calendar', icon: 'bi-calendar-week',      path: '/calendar' },
   ];
 
   private readonly document = inject(DOCUMENT);

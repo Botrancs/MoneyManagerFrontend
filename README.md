@@ -1,2 +1,2 @@
-This project uses Angular version 22.3.0.
+This project uses Angular version 21.2.0.
 

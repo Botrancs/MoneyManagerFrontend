@@ -1,13 +1,30 @@
-<div class="app-shell">
-    <app-navbar [appTitle]="title"></app-navbar>
+<div class="app-shell" [class.auth-layout]="!(isLoggedIn$ | async) || isAuthPage()">
+    <app-navbar *ngIf="(isLoggedIn$ | async) && !isAuthPage()" [appTitle]="title"></app-navbar>
+    <div *ngIf="isAuthPage()" class="form-check form-switch position-fixed top-0 end-0 m-3 z-3 d-flex align-items-center">
+        <input
+            class="form-check-input"
+            type="checkbox"
+            role="switch"
+            id="authThemeSwitch"
+            [checked]="theme.isDark()"
+            (change)="theme.toggle()"
+            aria-label="Toggle dark mode">
+        <label class="form-check-label text-body ms-2" for="authThemeSwitch">
+            <i
+                class="bi"
+                [class.bi-sun-fill]="theme.isDark()"
+                [class.bi-moon-stars-fill]="!theme.isDark()"
+                aria-hidden="true"></i>
+        </label>
+    </div>
     <div class="app-main">
-        <app-header></app-header>
+        <app-header *ngIf="(isLoggedIn$ | async) && !isAuthPage()"></app-header>
 
         <main class="app-content">
             <router-outlet/>
         </main>
 
-        <app-footer [company]="cmpny" [author]="athr"></app-footer>
+        <app-footer *ngIf="(isLoggedIn$ | async) && !isAuthPage()" [company]="cmpny" [author]="athr"></app-footer>
     </div>
     <app-message></app-message>
 </div>

@@ -13,6 +13,11 @@
   grid-template-areas: 'sidebar main';
 }
 
+.app-shell.auth-layout {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'main';
+}
+
 app-navbar {
   grid-area: sidebar;
   min-width: 0;
@@ -39,6 +44,10 @@ app-footer {
   min-height: 0;
   overflow-y: auto;
   padding: 1rem 1.5rem;
+}
+
+.auth-layout .app-content {
+  padding: 0;
 }
 
 @media (max-width: 991.98px) {

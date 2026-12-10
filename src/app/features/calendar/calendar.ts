@@ -6,6 +6,7 @@ import dayGridPlugin from '@fullcalendar/daygrid';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import { CalendarService, CalendarTransaction } from '../../core/services/calendar';
+import { MessageService } from '../../core/services/message';
 
 declare var bootstrap: any;
 
@@ -18,11 +19,11 @@ declare var bootstrap: any;
 })
 export class Calendar {
   private calendarService = inject(CalendarService);
+  private messageService = inject(MessageService);
 
   @ViewChild('eventDetailModal') eventDetailModal!: ElementRef;
 
   isLoading = signal(false);
-  errorMessage = signal('');
   selectedTransaction = signal<CalendarTransaction | null>(null);
 
   calendarOptions = signal<CalendarOptions>({
@@ -54,7 +55,7 @@ export class Calendar {
 
   loadEvents(start: string, end: string): void {
     this.isLoading.set(true);
-    this.errorMessage.set('');
+    this.messageService.hide();
 
     this.calendarService.getEvents(start, end).subscribe({
       next: (transactions) => {
@@ -86,7 +87,12 @@ export class Calendar {
         this.isLoading.set(false);
       },
       error: (err) => {
-        this.errorMessage.set(err.error?.error || 'An error occurred while loading the calendar events.');
+        this.messageService.show(
+          'danger',
+          'Error',
+          err.error?.error || 'An error occurred while loading the calendar events.',
+          'bi-exclamation-triangle-fill'
+        );
         this.isLoading.set(false);
       }
     });

@@ -6,6 +6,7 @@ import { environment } from '../../../environments/environment';
 import { RecurringService, RecurringTransaction } from '../../core/services/recurring';
 import { CategoryService } from '../../core/services/category';
 import { Category } from '../../core/models/category.model';
+import { MessageService } from '../../core/services/message';
 
 export interface WalletItem {
   ID: number;
@@ -25,6 +26,7 @@ export class Recurring implements OnInit {
   private http = inject(HttpClient);
   private recurringService = inject(RecurringService);
   private categoryService = inject(CategoryService);
+  private messageService = inject(MessageService);
 
   recurringList = signal<RecurringTransaction[]>([]);
   wallets = signal<WalletItem[]>([]);
@@ -40,8 +42,6 @@ export class Recurring implements OnInit {
   itemToDelete = signal<RecurringTransaction | null>(null);
 
   isLoading = signal(false);
-  successMessage = signal('');
-  errorMessage = signal('');
 
   ngOnInit(): void {
     this.initForm();
@@ -246,14 +246,10 @@ export class Recurring implements OnInit {
   }
 
   private showSuccess(msg: string): void {
-    this.successMessage.set(msg);
-    this.errorMessage.set('');
-    setTimeout(() => this.successMessage.set(''), 4000);
+    this.messageService.show('success', 'Success', msg, 'bi-check-circle-fill');
   }
 
   private showError(msg: string): void {
-    this.errorMessage.set(msg);
-    this.successMessage.set('');
-    setTimeout(() => this.errorMessage.set(''), 5000);
+    this.messageService.show('danger', 'Error', msg, 'bi-exclamation-triangle-fill');
   }
 }

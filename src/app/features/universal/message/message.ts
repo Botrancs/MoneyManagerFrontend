@@ -15,16 +15,21 @@ export class Message implements OnInit, OnDestroy{
   private cdr = inject(ChangeDetectorRef);
   private sub?: Subscription;
 
-  message: Msg | null = null;
+  messages: Msg[] = [];
+
+  dismiss(id: number): void {
+    this.messageService.hide(id);
+  }
 
   ngOnInit(): void{
     this.sub = this.messageService.message$.subscribe(msg => {
-      this.message = msg;
+      this.messages = msg;
       this.cdr.markForCheck();
     });
   }
 
   ngOnDestroy(): void {
     this.sub?.unsubscribe();
+    this.messageService.hide();
   }
 }

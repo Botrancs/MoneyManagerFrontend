@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CategoryService } from '../../core/services/category';
 import { Category } from '../../core/models/category.model';
+import { MessageService } from '../../core/services/message';
 
 @Component({
   selector: 'app-categories',
@@ -14,6 +15,7 @@ import { Category } from '../../core/models/category.model';
 export class Categories implements OnInit {
   private fb = inject(FormBuilder);
   private categoryService = inject(CategoryService);
+  private messageService = inject(MessageService);
 
   categories = signal<Category[]>([]);
   incomeCategories = computed(() => this.categories().filter(c => c.type === 'income'));
@@ -25,8 +27,6 @@ export class Categories implements OnInit {
   categoryToDelete = signal<Category | null>(null);
 
   isLoading = signal(false);
-  successMessage = signal('');
-  errorMessage = signal('');
 
   availableIcons: string[] = [
     'bi-cart', 'bi-bag', 'bi-house', 'bi-car-front', 'bi-bus-front',
@@ -144,14 +144,10 @@ export class Categories implements OnInit {
   }
 
   private showSuccess(msg: string): void {
-    this.successMessage.set(msg);
-    this.errorMessage.set('');
-    setTimeout(() => this.successMessage.set(''), 4000);
+    this.messageService.show('success', 'Success', msg, 'bi-check-circle-fill');
   }
 
   private showError(msg: string): void {
-    this.errorMessage.set(msg);
-    this.successMessage.set('');
-    setTimeout(() => this.errorMessage.set(''), 5000);
+    this.messageService.show('danger', 'Error', msg, 'bi-exclamation-triangle-fill');
   }
 }

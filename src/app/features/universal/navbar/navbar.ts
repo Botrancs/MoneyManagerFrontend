@@ -32,7 +32,7 @@ export class Navbar{
     { label: 'Dashboard Overview',     icon: 'bi-speedometer2',   path: '/dashboard' },
     { label: 'Recurring Transactions', icon: 'bi-clock-history',  path: '/recurring-transactions' },
     { label: 'Transaction History',    icon: 'bi-receipt',        path: '/transactions' },
-    { label: 'Account Balances',       icon: 'bi-wallet2',        path: '/accounts' },
+    { label: 'Account Balances',       icon: 'bi-wallet2',        path: '/wallets' },
     { label: 'Budget Planning',        icon: 'bi-piggy-bank',     path: '/budgets' },
     { label: 'Category Management',    icon: 'bi-tags',           path: '/categories' },
     { label: 'Financial Reports',      icon: 'bi-graph-up-arrow', path: '/reports' },

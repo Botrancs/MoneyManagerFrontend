@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth';
+import { MessageService } from '../../../core/services/message';
 
 @Component({
   selector: 'app-login',
@@ -15,10 +16,9 @@ export class Login implements OnInit {
   private authService = inject(AuthService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private messageService = inject(MessageService);
 
   isLoading = signal(false);
-  errorMessage = signal('');
-  successMessage = signal('');
 
   loginForm = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
@@ -27,7 +27,7 @@ export class Login implements OnInit {
 
   ngOnInit(): void {
     if (this.route.snapshot.queryParamMap.get('registered') === 'true') {
-      this.successMessage.set('Successful registration! Now you can log in.');
+      this.messageService.show('success', 'Success', 'Successful registration! Now you can log in.', 'bi-check-circle-fill');
     }
   }
 
@@ -38,15 +38,14 @@ export class Login implements OnInit {
     }
 
     this.isLoading.set(true);
-    this.errorMessage.set('');
-    this.successMessage.set('');
+    this.messageService.hide();
 
     const { email, password } = this.loginForm.value;
 
     this.authService.login({ email: email!, password: password! }).subscribe({
       next: () => {
         this.isLoading.set(false);
-        this.successMessage.set('Successfull login!');
+        this.messageService.show('success', 'Success', 'Successfull login!', 'bi-check-circle-fill');
         
         setTimeout(() => {
           this.router.navigate(['/categories']);
@@ -54,7 +53,7 @@ export class Login implements OnInit {
       },
       error: (err) => {
         this.isLoading.set(false);
-        this.errorMessage.set(err.error?.error || err.error?.message || 'Invalid credentials!');
+        this.messageService.show('danger', 'Error', err.error?.error || err.error?.message || 'Invalid credentials!', 'bi-exclamation-triangle-fill');
       }
     });
   }

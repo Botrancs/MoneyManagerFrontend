@@ -7,14 +7,6 @@
         <p class="text-muted">Login</p>
       </div>
 
-      @if (successMessage()) {
-        <div class="alert alert-success">{{ successMessage() }}</div>
-      }
-
-      @if (errorMessage()) {
-        <div class="alert alert-danger">{{ errorMessage() }}</div>
-      }
-
       <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
         <div class="mb-3">
           <label class="form-label">E-mail</label>

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth';
+import { MessageService } from '../../../core/services/message';
 
 @Component({
   selector: 'app-register',
@@ -14,10 +15,9 @@ export class Register {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
+  private messageService = inject(MessageService);
 
   isLoading = signal(false);
-  errorMessage = signal('');
-  successMessage = signal('');
 
   registerForm = this.fb.group({
     name: ['', [Validators.required]],
@@ -33,8 +33,7 @@ export class Register {
     }
 
     this.isLoading.set(true);
-    this.errorMessage.set('');
-    this.successMessage.set('');
+    this.messageService.hide();
 
     const { name, email, password, confirmPassword } = this.registerForm.value;
 
@@ -46,7 +45,7 @@ export class Register {
     }).subscribe({
       next: () => {
         this.isLoading.set(false);
-        this.successMessage.set('Successful registration!');
+        this.messageService.show('success', 'Success', 'Successful registration!', 'bi-check-circle-fill');
 
         setTimeout(() => {
           this.router.navigate(['/login'], { queryParams: { registered: 'true' } });
@@ -54,7 +53,7 @@ export class Register {
       },
       error: (err) => {
         this.isLoading.set(false);
-        this.errorMessage.set(err.error?.error || err.error?.message || 'Error during registration!');
+        this.messageService.show('danger', 'Error', err.error?.error || err.error?.message || 'Error during registration!', 'bi-exclamation-triangle-fill');
       }
     });
   }

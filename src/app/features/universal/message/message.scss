@@ -1,4 +1,14 @@
-.alert {
-    border-left: 10px solid !important;
-    max-width: 800px !important;
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: 1090;
+  pointer-events: none;
+}
+
+.toast-container {
+  width: min(100vw, 24rem);
+}
+
+.toast {
+  width: 100%;
 }

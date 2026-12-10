@@ -1,19 +1,16 @@
-@if (message; as msg){
-  <div class="col-lg-6 offset-lg-3 alert alert-{{msg.type}} alert-dismissible fade show" role="alert">
-    @if (msg.icon) {
-      <div class="row">
-        <div class="col-2">
-          <h1><i class="bi {{msg.icon}}"></i></h1>
+@if (messages.length > 0) {
+  <div class="toast-container position-fixed bottom-0 start-0 p-3" aria-live="polite" aria-atomic="true">
+    @for (msg of messages; track msg.id) {
+      <div class="toast show text-bg-{{msg.type}}" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="toast-header">
+          @if (msg.icon) {
+            <i class="bi {{msg.icon}} me-2" aria-hidden="true"></i>
+          }
+          <strong class="me-auto">{{msg.title}}</strong>
+          <button type="button" class="btn-close" aria-label="Close" (click)="dismiss(msg.id)"></button>
         </div>
-        <div class="col-10">
-          <strong>{{msg.title}}</strong><br>
-          {{msg.message}}
-        </div>
+        <div class="toast-body">{{msg.message}}</div>
       </div>
-    } @else {
-      <strong>{{msg.title}}</strong><br>
-      {{msg.message}}
     }
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
   </div>
 }

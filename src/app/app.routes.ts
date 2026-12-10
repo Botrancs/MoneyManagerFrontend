@@ -6,6 +6,7 @@ import { Wallets } from './features/wallets/wallets';
 import { authGuard } from './core/guards/auth-guard';
 import { Profile } from './features/profile/profile';
 import { Calendar } from './features/calendar/calendar';
+import { Recurring } from './features/recurring/recurring';
 
 export const routes: Routes = [
   { path: 'login', component: Login },
@@ -14,6 +15,7 @@ export const routes: Routes = [
   { path: 'wallets', component: Wallets, canActivate: [authGuard] },
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'profile', component: Profile, canActivate: [authGuard] },
-  { path: 'calendar', component: Calendar, canActivate: [authGuard] }
+  { path: 'calendar', component: Calendar, canActivate: [authGuard] },
+  {path: 'recurring', component: Recurring, canActivate: [authGuard] }
 
 ];

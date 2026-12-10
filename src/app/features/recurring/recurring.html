@@ -1,1 +1,327 @@
-<p>recurring works!</p>
+<div class="container-fluid">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+      <h2 class="mb-0 fw-bold">Recurring Transactions</h2>
+      <p class="text-body-secondary mb-0">Manage your automated repeating incomes and subscriptions</p>
+    </div>
+    <button
+      class="btn btn-primary d-flex align-items-center gap-2"
+      data-bs-toggle="modal"
+      data-bs-target="#recurringModal"
+      (click)="openCreateModal()"
+    >
+      <i class="bi bi-plus-lg"></i> New Recurring Transaction
+    </button>
+  </div>
+
+  @if (successMessage()) {
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+      <i class="bi bi-check-circle-fill me-2"></i>{{ successMessage() }}
+      <button type="button" class="btn-close" (click)="successMessage.set('')"></button>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMessage() }}
+      <button type="button" class="btn-close" (click)="errorMessage.set('')"></button>
+    </div>
+  }
+
+  @if (isLoading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+  } @else {
+    <div class="card shadow-sm border-0 bg-body-tertiary">
+      <div class="card-body p-0">
+        @if (recurringList().length === 0) {
+          <div class="text-center text-body-secondary py-5">
+            <i class="bi bi-arrow-repeat fs-1 d-block mb-2"></i>
+            No recurring transactions found.
+          </div>
+        } @else {
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Category / Note</th>
+                  <th>Wallet</th>
+                  <th>Frequency</th>
+                  <th>Next Due Date</th>
+                  <th>End Date</th>
+                  <th class="text-end">Amount</th>
+                  <th class="text-center">Status</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of recurringList(); track item.ID) {
+                  <tr [class.opacity-50]="!item.is_active">
+                    <td>
+                      <div class="d-flex align-items-center gap-2">
+                        @if (getCategory(item.category_ID); as cat) {
+                          <span
+                            class="rounded-circle d-inline-flex align-items-center justify-content-center text-white"
+                            [style.backgroundColor]="cat.color"
+                            style="width: 34px; height: 34px; min-width: 34px;"
+                          >
+                            <i class="bi" [ngClass]="cat.icon || 'bi-tag'"></i>
+                          </span>
+                          <div>
+                            <div class="fw-semibold">{{ cat.name }}</div>
+                            @if (item.note) {
+                              <small class="text-body-secondary">{{ item.note }}</small>
+                            }
+                          </div>
+                        } @else {
+                          <div>
+                            <div class="fw-semibold">Category #{{ item.category_ID }}</div>
+                            @if (item.note) {
+                              <small class="text-body-secondary">{{ item.note }}</small>
+                            }
+                          </div>
+                        }
+                      </div>
+                    </td>
+
+                    <td>
+                      <span class="badge bg-secondary-subtle text-secondary-emphasis">
+                        <i class="bi bi-wallet2 me-1"></i>{{ getWalletName(item.wallet_ID) }}
+                      </span>
+                    </td>
+
+                    <td>
+                      <span class="badge bg-info-subtle text-info-emphasis">
+                        {{ getFrequencyLabel(item.frequency) }}
+                      </span>
+                    </td>
+
+                    <td class="fw-semibold">
+                      {{ item.next_due_date | date: 'yyyy-MM-dd' }}
+                    </td>
+
+                    <td>
+                      @if (item.end_date) {
+                        {{ item.end_date | date: 'yyyy-MM-dd' }}
+                      } @else {
+                        <span class="text-body-secondary small">Ongoing</span>
+                      }
+                    </td>
+
+                    <td
+                      class="text-end fw-bold"
+                      [ngClass]="item.type === 'income' ? 'text-success' : 'text-danger'"
+                    >
+                      {{ item.type === 'income' ? '+' : '-' }}{{ item.amount | number: '1.0-2' }}
+                      {{ getWalletCurrency(item.wallet_ID) }}
+                    </td>
+
+                    <td class="text-center">
+                      @if (item.is_active) {
+                        <span class="badge bg-success">Active</span>
+                      } @else {
+                        <span class="badge bg-warning text-dark">Paused</span>
+                      }
+                    </td>
+
+                    <td class="text-end">
+                      <div class="btn-group btn-group-sm">
+                        <button
+                          type="button"
+                          class="btn"
+                          [ngClass]="item.is_active ? 'btn-outline-warning' : 'btn-outline-success'"
+                          [title]="item.is_active ? 'Pause' : 'Resume'"
+                          (click)="onToggleStatus(item)"
+                        >
+                          <i class="bi" [ngClass]="item.is_active ? 'bi-pause-fill' : 'bi-play-fill'"></i>
+                        </button>
+
+                        <button
+                          type="button"
+                          class="btn btn-outline-secondary"
+                          title="Edit"
+                          data-bs-toggle="modal"
+                          data-bs-target="#recurringModal"
+                          (click)="openEditModal(item)"
+                        >
+                          <i class="bi bi-pencil"></i>
+                        </button>
+
+                        <button
+                          type="button"
+                          class="btn btn-outline-danger"
+                          title="Delete"
+                          data-bs-toggle="modal"
+                          data-bs-target="#deleteRecurringModal"
+                          (click)="confirmDelete(item)"
+                        >
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>
+<div class="modal fade" id="recurringModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form [formGroup]="recurringForm" (ngSubmit)="onSubmit()">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">
+            {{ isEditMode() ? 'Edit Recurring Transaction' : 'New Recurring Transaction' }}
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body">
+          <div class="row g-3 mb-3">
+            <div class="col-6">
+              <label class="form-label fw-semibold">Type *</label>
+              <select class="form-select" formControlName="type">
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+              </select>
+            </div>
+
+            <div class="col-6">
+              <label class="form-label fw-semibold">Frequency *</label>
+              <select class="form-select" formControlName="frequency">
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+                <option value="yearly">Yearly</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-6">
+              <label class="form-label fw-semibold">Wallet *</label>
+              <select
+                class="form-select"
+                formControlName="wallet_ID"
+                [class.is-invalid]="recurringForm.get('wallet_ID')?.invalid && recurringForm.get('wallet_ID')?.touched"
+              >
+                <option [ngValue]="null" disabled>Select...</option>
+                @for (w of wallets(); track w.ID) {
+                  <option [ngValue]="w.ID">{{ w.name }} ({{ w.currency }})</option>
+                }
+              </select>
+            </div>
+
+            <div class="col-6">
+              <label class="form-label fw-semibold">Category *</label>
+              <select
+                class="form-select"
+                formControlName="category_ID"
+                [class.is-invalid]="recurringForm.get('category_ID')?.invalid && recurringForm.get('category_ID')?.touched"
+              >
+                <option [ngValue]="null" disabled>Select...</option>
+                @for (cat of filteredCategories(); track cat.ID) {
+                  <option [ngValue]="cat.ID">{{ cat.name }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Amount *</label>
+            <input
+              type="number"
+              class="form-control"
+              formControlName="amount"
+              min="1"
+              placeholder="e.g. 4500"
+              [class.is-invalid]="recurringForm.get('amount')?.invalid && recurringForm.get('amount')?.touched"
+            />
+            <div class="invalid-feedback">Please enter a positive amount!</div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            @if (!isEditMode()) {
+              <div class="col-6">
+                <label class="form-label fw-semibold">Start Date *</label>
+                <input
+                  type="date"
+                  class="form-control"
+                  formControlName="start_date"
+                  [class.is-invalid]="recurringForm.get('start_date')?.invalid && recurringForm.get('start_date')?.touched"
+                />
+              </div>
+            } @else {
+              <div class="col-6">
+                <label class="form-label fw-semibold">Next Due Date *</label>
+                <input
+                  type="date"
+                  class="form-control"
+                  formControlName="next_due_date"
+                  [class.is-invalid]="recurringForm.get('next_due_date')?.invalid && recurringForm.get('next_due_date')?.touched"
+                />
+              </div>
+            }
+
+            <div class="col-6">
+              <label class="form-label fw-semibold">End Date (optional)</label>
+              <input type="date" class="form-control" formControlName="end_date" />
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Note</label>
+            <input
+              type="text"
+              class="form-control"
+              formControlName="note"
+              placeholder="e.g. Spotify subscription, Rent..."
+            />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="recurringForm.invalid"
+            data-bs-dismiss="modal"
+          >
+            {{ isEditMode() ? 'Save' : 'Create' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="deleteRecurringModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold text-danger">Confirm Deletion</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        Are you sure you want to delete this recurring transaction?
+        @if (itemToDelete()?.note) {
+          <strong class="d-block mt-1">{{ itemToDelete()?.note }}</strong>
+        }
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal" (click)="deleteRecurring()">
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

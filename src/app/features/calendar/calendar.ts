@@ -36,11 +36,6 @@ export class Calendar {
       center: 'title',
       right: 'dayGridMonth,timeGridWeek'
     },
-    buttonText: {
-      today: 'Ma',
-      month: 'Hónap',
-      week: 'Hét'
-    },
     events: [],
     datesSet: (dateInfo: DatesSetArg) => this.onDatesSet(dateInfo),
     eventClick: (clickInfo: EventClickArg) => this.onEventClick(clickInfo)

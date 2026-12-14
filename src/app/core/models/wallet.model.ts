@@ -7,3 +7,7 @@ export interface Wallet {
   opening_balance: number;
   created_at?: string;
 }
+
+export interface WalletBalance {
+  balance: number;
+}

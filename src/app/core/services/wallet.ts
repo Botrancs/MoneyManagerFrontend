@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Wallet } from '../models/wallet.model';
+import { Wallet, WalletBalance } from '../models/wallet.model';
 
 @Injectable({
   providedIn: 'root'
@@ -25,5 +25,9 @@ export class WalletService {
 
   delete(id: number): Observable<unknown> {
     return this.http.delete(`${this.apiUrl}/${id}`);
+  }
+
+  getWalletBalance(id: number): Observable<WalletBalance> {
+    return this.http.get<WalletBalance>(`${this.apiUrl}/${id}/balance`);
   }
 }

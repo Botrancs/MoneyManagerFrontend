@@ -68,7 +68,21 @@
                     <div class="text-sm-end">
                       <div class="small text-body-secondary">Balance</div>
                       <div class="fw-bold text-nowrap">
-                        {{ wallet.opening_balance | number: '1.2-2' }}
+                        @if (wallet.ID != null) {
+                          @if (walletBalanceStates()[wallet.ID]; as balanceState) {
+                            @if (balanceState.status === 'loaded') {
+                              {{ balanceState.balance | number: '1.2-2' }}
+                            } @else if (balanceState.status === 'error') {
+                              <span class="text-body-secondary" role="status">Unavailable</span>
+                            } @else {
+                              <span class="text-body-secondary" role="status">Loading...</span>
+                            }
+                          } @else {
+                            <span class="text-body-secondary" role="status">Unavailable</span>
+                          }
+                        } @else {
+                          <span class="text-body-secondary" role="status">Unavailable</span>
+                        }
                         <span class="small fw-semibold text-body-secondary">{{ wallet.currency }}</span>
                       </div>
                     </div>

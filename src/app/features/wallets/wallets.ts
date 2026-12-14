@@ -2,8 +2,13 @@ import { Component, DOCUMENT, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { WalletService } from '../../core/services/wallet';
-import { Wallet } from '../../core/models/wallet.model';
+import { Wallet, WalletBalance } from '../../core/models/wallet.model';
 import { MessageService } from '../../core/services/message';
+
+type WalletBalanceState =
+  | { status: 'loading' }
+  | { status: 'loaded'; balance: number }
+  | { status: 'error' };
 
 interface BootstrapJs {
   Modal?: {
@@ -25,6 +30,7 @@ export class Wallets implements OnInit {
   private messageService = inject(MessageService);
 
   wallets = signal<Wallet[]>([]);
+  walletBalanceStates = signal<Record<number, WalletBalanceState>>({});
   walletForm = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(100)]],
     description: ['', Validators.maxLength(500)],
@@ -48,6 +54,7 @@ export class Wallets implements OnInit {
     this.walletService.getAll().subscribe({
       next: (data) => {
         this.wallets.set(data);
+        this.loadWalletBalances(data);
         this.isLoading.set(false);
       },
       error: (err) => {
@@ -55,6 +62,34 @@ export class Wallets implements OnInit {
         this.isLoading.set(false);
       }
     });
+  }
+
+  private loadWalletBalances(wallets: Wallet[]): void {
+    const balanceStates: Record<number, WalletBalanceState> = {};
+    for (const wallet of wallets) {
+      if (wallet.ID != null) {
+        balanceStates[wallet.ID] = { status: 'loading' };
+      }
+    }
+    this.walletBalanceStates.set(balanceStates);
+
+    for (const wallet of wallets) {
+      const id = wallet.ID;
+      if (id == null) continue;
+
+      this.walletService.getWalletBalance(id).subscribe({
+        next: (result: WalletBalance) => {
+          this.setWalletBalanceState(id, { status: 'loaded', balance: result.balance });
+        },
+        error: () => {
+          this.setWalletBalanceState(id, { status: 'error' });
+        }
+      });
+    }
+  }
+
+  private setWalletBalanceState(id: number, state: WalletBalanceState): void {
+    this.walletBalanceStates.update((states) => ({ ...states, [id]: state }));
   }
 
   openCreateModal(): void {

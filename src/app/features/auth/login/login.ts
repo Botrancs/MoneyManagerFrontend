@@ -48,7 +48,7 @@ export class Login implements OnInit {
         this.messageService.show('success', 'Success', 'Successfull login!', 'bi-check-circle-fill');
         
         setTimeout(() => {
-          this.router.navigate(['/categories']);
+          this.router.navigate(['/dashboard']);
         }, 1200);
       },
       error: (err) => {

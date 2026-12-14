@@ -8,6 +8,8 @@ import { Profile } from './features/profile/profile';
 import { Calendar } from './features/calendar/calendar';
 import { Recurring } from './features/recurring/recurring';
 import { Transactions } from './features/transactions/transactions';
+import { Dashboard } from './features/dashboard/dashboard';
+import { Statistics } from './features/statistics/statistics';
 
 export const routes: Routes = [
   { path: 'login', component: Login },
@@ -15,14 +17,11 @@ export const routes: Routes = [
   { path: 'categories', component: Categories, canActivate: [authGuard] },
   { path: 'wallets', component: Wallets, canActivate: [authGuard] },
   { path: 'transactions', component: Transactions, canActivate: [authGuard] },
-  {
-    path: 'statistics',
-    loadComponent: () => import('./features/statistics/statistics').then((module) => module.Statistics),
-    canActivate: [authGuard]
-  },
+  { path: 'dashboard', component: Dashboard, canActivate: [authGuard]},
+  { path: 'statistics', component: Statistics, canActivate: [authGuard]},
   { path: 'profile', component: Profile, canActivate: [authGuard] },
   { path: 'calendar', component: Calendar, canActivate: [authGuard] },
   { path: 'recurring', component: Recurring, canActivate: [authGuard] },
-  { path: '', redirectTo: 'login', pathMatch: 'full' }
+  { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
 
 ];

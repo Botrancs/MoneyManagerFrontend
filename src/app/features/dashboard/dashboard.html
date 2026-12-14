@@ -1,0 +1,234 @@
+<div class="container-fluid">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">Dashboard</h2>
+      <p class="text-body-secondary mb-0">A quick overview of your financial activity.</p>
+    </div>
+    <a class="btn btn-outline-primary" routerLink="/transactions">
+      <i class="bi bi-receipt me-2" aria-hidden="true"></i>Manage transactions
+    </a>
+  </div>
+
+  @if (isLoading()) {
+    <div class="text-center py-5" role="status" aria-live="polite">
+      <div class="spinner-border text-primary" aria-hidden="true"></div>
+      <span class="visually-hidden">Loading dashboard...</span>
+    </div>
+  }
+
+  @if (!isLoading() && loadError()) {
+    <div class="alert alert-danger d-flex flex-wrap justify-content-between align-items-center gap-2" role="alert">
+      <span><i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>{{ loadError() }}</span>
+      <button type="button" class="btn btn-outline-danger btn-sm" (click)="loadDashboard()">Try again</button>
+    </div>
+  }
+
+  <div [class.d-none]="isLoading() || !!loadError()">
+    <section class="mb-4" aria-labelledby="dashboardSummaryTitle">
+      <div class="row g-3">
+        <div class="col-12 col-sm-6 col-xxl-3">
+          <article class="card summary-card h-100 shadow-sm border-0 bg-primary-subtle">
+            <div class="card-body">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="small fw-semibold text-body-secondary">Total balance</span>
+                <span class="summary-icon text-primary bg-primary-subtle"><i class="bi bi-wallet2" aria-hidden="true"></i></span>
+              </div>
+              @if (totalBalanceByCurrency().length === 0) {
+                <div class="h5 fw-semibold text-body-secondary mb-0">No wallets yet</div>
+              } @else {
+                @for (total of totalBalanceByCurrency(); track total.currency) {
+                  <div class="h5 fw-bold text-primary mb-1">
+                    {{ total.balance | number: '1.2-2' }} <span class="fs-6">{{ total.currency }}</span>
+                  </div>
+                }
+              }
+            </div>
+          </article>
+        </div>
+        <div class="col-12 col-sm-6 col-xxl-3">
+          <article class="card summary-card h-100 shadow-sm border-0 bg-info-subtle">
+            <div class="card-body">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="small fw-semibold text-body-secondary">Current month net result</span>
+                <span class="summary-icon text-info bg-info-subtle"><i class="bi bi-activity" aria-hidden="true"></i></span>
+              </div>
+              <div
+                class="h3 fw-bold mb-0"
+                [class.text-success]="currentMonthStatistics().difference >= 0"
+                [class.text-danger]="currentMonthStatistics().difference < 0">
+                {{ currentMonthStatistics().difference | number: '1.2-2' }}
+              </div>
+            </div>
+          </article>
+        </div>
+        <div class="col-12 col-sm-6 col-xxl-3">
+          <article class="card summary-card h-100 shadow-sm border-0 bg-success-subtle">
+            <div class="card-body">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="small fw-semibold text-body-secondary">Current month income</span>
+                <span class="summary-icon text-success bg-success-subtle"><i class="bi bi-arrow-down-left" aria-hidden="true"></i></span>
+              </div>
+              <div class="h3 fw-bold text-success mb-0">{{ currentMonthStatistics().income | number: '1.2-2' }}</div>
+            </div>
+          </article>
+        </div>
+        <div class="col-12 col-sm-6 col-xxl-3">
+          <article class="card summary-card h-100 shadow-sm border-0 bg-danger-subtle">
+            <div class="card-body">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="small fw-semibold text-body-secondary">Current month expenses</span>
+                <span class="summary-icon text-danger bg-danger-subtle"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+              </div>
+              <div class="h3 fw-bold text-danger mb-0">{{ currentMonthStatistics().expenses | number: '1.2-2' }}</div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="mb-4" aria-labelledby="dashboardWalletsTitle">
+      <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+        <h3 id="dashboardWalletsTitle" class="h5 fw-bold mb-0">
+          <i class="bi bi-wallet2 text-primary me-2" aria-hidden="true"></i>Your wallets
+        </h3>
+        <a class="btn btn-sm btn-outline-primary" routerLink="/wallets">Manage wallets</a>
+      </div>
+
+      @if (wallets().length === 0) {
+        <div class="card shadow-sm border-0 bg-body-tertiary">
+          <div class="card-body text-center py-4">
+            <i class="bi bi-wallet2 empty-icon text-body-secondary d-block mb-2" aria-hidden="true"></i>
+            <p class="fw-semibold mb-1">No wallets yet</p>
+            <p class="text-body-secondary mb-3">Add a wallet to see balances and start tracking your finances.</p>
+            <a class="btn btn-primary" routerLink="/wallets"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Add a wallet</a>
+          </div>
+        </div>
+      } @else {
+        <div class="row g-3">
+          @for (item of wallets(); track item.wallet.ID) {
+            <div class="col-12 col-sm-6 col-xl-4 col-xxl-3">
+              <button
+                type="button"
+                class="card wallet-card h-100 w-100 text-start shadow-sm border-0 bg-body-tertiary"
+                [attr.aria-label]="'View details for ' + item.wallet.name"
+                data-bs-toggle="modal"
+                data-bs-target="#dashboardWalletModal"
+                (click)="openWalletDetails(item)">
+                <span class="card-body d-flex align-items-center gap-3">
+                  <span class="wallet-icon rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center flex-shrink-0">
+                    <i class="bi bi-wallet2 fs-5" aria-hidden="true"></i>
+                  </span>
+                  <span class="min-w-0 flex-grow-1">
+                    <span class="d-block fw-semibold text-body text-truncate">{{ item.wallet.name }}</span>
+                    <span class="d-block small text-body-secondary">Current balance</span>
+                    <span class="d-block fw-bold text-primary text-break">
+                      {{ item.balance | number: '1.2-2' }} {{ item.wallet.currency }}
+                    </span>
+                  </span>
+                  <i class="bi bi-chevron-right text-body-secondary" aria-hidden="true"></i>
+                </span>
+              </button>
+            </div>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="card shadow-sm border-0 bg-body-tertiary mb-4" aria-labelledby="dashboardRecentTitle">
+      <div class="card-header bg-secondary-subtle border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
+        <h3 id="dashboardRecentTitle" class="h5 fw-bold mb-0">
+          <i class="bi bi-clock-history text-primary me-2" aria-hidden="true"></i>Recent transactions
+        </h3>
+        <a class="btn btn-sm btn-outline-primary" routerLink="/transactions">View all</a>
+      </div>
+      @if (recentTransactions().length === 0) {
+        <div class="card-body text-center text-body-secondary py-5">
+          <i class="bi bi-receipt empty-icon d-block mb-2" aria-hidden="true"></i>
+          <p class="mb-0">No transactions yet.</p>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Transaction</th>
+                <th scope="col">Wallet</th>
+                <th scope="col" class="text-end">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (transaction of recentTransactions(); track transaction.ID) {
+                <tr>
+                  <td class="text-nowrap">{{ getDateOnly(transaction.transaction_date) | date: 'mediumDate' }}</td>
+                  <td>
+                    <div class="fw-semibold">{{ getDisplayNote(transaction.note) || getCategoryName(transaction.category_ID) }}</div>
+                    @if (getDisplayNote(transaction.note)) {
+                      <div class="small text-body-secondary">{{ getCategoryName(transaction.category_ID) }}</div>
+                    }
+                  </td>
+                  <td>{{ getWalletName(transaction.wallet_ID) }}</td>
+                  <td
+                    class="text-end text-nowrap fw-semibold"
+                    [class.text-success]="transaction.type === 'income'"
+                    [class.text-danger]="transaction.type === 'expense'">
+                    {{ transaction.type === 'income' ? '+' : '-' }}{{ getDisplayAmount(transaction.amount) | number: '1.2-2' }}
+                    {{ getWalletCurrency(transaction.wallet_ID) }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <section class="card shadow-sm border-0 bg-body-tertiary mb-4" aria-labelledby="dashboardChartTitle">
+      <div class="card-header bg-secondary-subtle border-bottom py-3">
+        <h3 id="dashboardChartTitle" class="h5 fw-bold mb-0">
+          <i class="bi bi-bar-chart-line text-primary me-2" aria-hidden="true"></i>Income and expenses over the last six months
+        </h3>
+      </div>
+      <div class="card-body">
+        <div class="dashboard-chart">
+          <canvas #monthlyChart role="img" aria-label="Column chart comparing income and expenses over the last six months"></canvas>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="modal fade" id="dashboardWalletModal" tabindex="-1" aria-labelledby="dashboardWalletModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      @if (selectedWallet(); as item) {
+        <div class="modal-header">
+          <h2 class="modal-title h5 fw-bold" id="dashboardWalletModalTitle">
+            <i class="bi bi-wallet2 text-primary me-2" aria-hidden="true"></i>{{ item.wallet.name }}
+          </h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <dl class="row mb-0">
+            <dt class="col-6 text-body-secondary">Current balance</dt>
+            <dd class="col-6 text-end fw-bold">{{ item.balance | number: '1.2-2' }} {{ item.wallet.currency }}</dd>
+            <dt class="col-6 text-body-secondary">Opening balance</dt>
+            <dd class="col-6 text-end">{{ item.wallet.opening_balance | number: '1.2-2' }} {{ item.wallet.currency }}</dd>
+            @if (getWalletDescription(item.wallet)) {
+              <dt class="col-12 text-body-secondary mt-2">Description</dt>
+              <dd class="col-12 mb-0">{{ getWalletDescription(item.wallet) }}</dd>
+            }
+            @if (item.wallet.created_at) {
+              <dt class="col-6 text-body-secondary mt-2">Created</dt>
+              <dd class="col-6 text-end mt-2">{{ item.wallet.created_at | date: 'mediumDate' }}</dd>
+            }
+          </dl>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <a class="btn btn-primary" routerLink="/wallets" data-bs-dismiss="modal">Manage wallets</a>
+        </div>
+      }
+    </div>
+  </div>
+</div>

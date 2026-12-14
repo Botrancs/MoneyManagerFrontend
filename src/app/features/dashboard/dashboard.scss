@@ -1,0 +1,33 @@
+.summary-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 1.15rem;
+}
+
+.wallet-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.wallet-card {
+  color: inherit;
+}
+
+.wallet-card:focus-visible {
+  outline: 0.2rem solid var(--bs-primary);
+  outline-offset: 0.15rem;
+}
+
+.dashboard-chart {
+  position: relative;
+  width: 100%;
+  height: 24rem;
+}
+
+.empty-icon {
+  font-size: 2rem;
+}

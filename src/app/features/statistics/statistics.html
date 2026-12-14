@@ -1,0 +1,199 @@
+<div class="container-fluid">
+  <div class="mb-4">
+    <h2 class="mb-0 fw-bold">Statistics</h2>
+    <p class="text-body-secondary mb-0">Understand your income, expenses, and balance history</p>
+  </div>
+
+  @if (isLoading()) {
+    <div class="text-center py-5" role="status" aria-live="polite">
+      <div class="spinner-border text-primary" aria-hidden="true"></div>
+      <span class="visually-hidden">Loading statistics...</span>
+    </div>
+  }
+
+  @if (!isLoading() && loadError()) {
+    <div class="alert alert-danger d-flex flex-wrap justify-content-between align-items-center gap-2" role="alert">
+      <span><i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>{{ loadError() }}</span>
+      <button type="button" class="btn btn-outline-danger btn-sm" (click)="loadStatistics()">Try again</button>
+    </div>
+  }
+
+  @if (!isLoading() && !loadError() && availableWallets().length === 0) {
+    <section class="card shadow-sm border-0 bg-body-tertiary">
+      <div class="card-body text-center py-5">
+        <i class="bi bi-wallet2 empty-icon d-block mb-3 text-body-secondary" aria-hidden="true"></i>
+        <h3 class="h5 fw-bold">No wallet found</h3>
+        <p class="text-body-secondary mb-0">Add a wallet to see your financial statistics.</p>
+      </div>
+    </section>
+  }
+
+  <div [class.d-none]="isLoading() || !!loadError() || availableWallets().length === 0">
+    <section class="card shadow-sm border-0 bg-body-tertiary mb-4" aria-label="Statistics filters">
+      <div class="card-header bg-secondary-subtle border-bottom py-3">
+        <h3 class="h6 fw-bold mb-0"><i class="bi bi-funnel-fill me-2 text-primary" aria-hidden="true"></i>Filters</h3>
+      </div>
+      <div class="card-body mb-1">
+        <div class="row g-3 align-items-end">
+          <div class="col-12 col-sm-6">
+            <label for="statsTimeRange" class="form-label fw-semibold"><i class="bi bi-calendar-range me-1 text-body-secondary" aria-hidden="true"></i>Time range</label>
+            <select id="statsTimeRange" class="form-select" [value]="timeRange()" (change)="onTimeRangeChange($event)">
+              @for (option of timeRangeOptions; track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-12 col-sm-6">
+            <label for="statsCategory" class="form-label fw-semibold"><i class="bi bi-tags me-1 text-body-secondary" aria-hidden="true"></i>Category breakdown</label>
+            <select id="statsCategory" class="form-select" [value]="selectedCategoryId()" (change)="onCategoryChange($event)">
+              <option value="">All categories</option>
+              @for (category of categories(); track category.ID ?? $index) {
+                <option [value]="category.ID">{{ category.name }}</option>
+              }
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="row g-3 mb-4" aria-label="Overall statistics">
+      <div class="col-12 col-sm-6 col-xl-3">
+        <article class="card stat-card h-100 shadow-sm border-0 bg-success-subtle">
+          <div class="card-body">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <span class="small fw-semibold text-body-secondary">Overall income</span>
+              <span class="stat-icon text-success bg-success-subtle"><i class="bi bi-arrow-down-left" aria-hidden="true"></i></span>
+            </div>
+            <div class="h3 fw-bold text-success mb-0">{{ displayedSummary().income | number: '1.2-2' }}</div>
+          </div>
+        </article>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <article class="card stat-card h-100 shadow-sm border-0 bg-danger-subtle">
+          <div class="card-body">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <span class="small fw-semibold text-body-secondary">Overall expenses</span>
+              <span class="stat-icon text-danger bg-danger-subtle"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+            </div>
+            <div class="h3 fw-bold text-danger mb-0">{{ displayedSummary().expenses | number: '1.2-2' }}</div>
+          </div>
+        </article>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <article class="card stat-card h-100 shadow-sm border-0  bg-primary-subtle">
+          <div class="card-body">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <span class="small fw-semibold text-body-secondary">Balance change</span>
+              <span class="stat-icon text-primary bg-primary-subtle"><i class="bi bi-bank" aria-hidden="true"></i></span>
+            </div>
+            <div class="h3 fw-bold mb-0 text-primary">
+              {{ displayedSummary().difference | number: '1.2-2' }}
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <article class="card stat-card h-100 shadow-sm border-0 bg-warning-subtle">
+          <div class="card-body">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <span class="small fw-semibold text-body-secondary">Largest expense</span>
+              <span class="stat-icon text-warning bg-warning-subtle"><i class="bi bi-trophy" aria-hidden="true"></i></span>
+            </div>
+            @if (getTopExpense(); as topExpense) {
+              <div class="h3 fw-bold text-warning mb-1">{{ topExpense.amount | number: '1.2-2' }}</div>
+              <div class="small text-body-secondary text-truncate">
+                {{ getCategoryName(topExpense.category_ID) }} · {{ getWalletName(topExpense.wallet_ID) }}
+              </div>
+              <div class="small text-body-secondary">{{ getDateLabel(topExpense.transaction_date) }}</div>
+            } @else {
+              <div class="h5 fw-semibold text-body-secondary mb-1">No transactions</div>
+              <div class="small text-body-secondary">No expense data available</div>
+            }
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="row g-3" aria-label="Charts">
+      <div class="col-12 col-xl-8">
+        <div class="d-flex flex-column gap-3">
+          <article class="card shadow-sm border-0 bg-body-tertiary">
+            <div class="card-header bg-secondary-subtle border-bottom py-3">
+              <h3 class="h6 fw-bold mb-0"><i class="bi bi-graph-up me-2 text-primary" aria-hidden="true"></i>Monthly income and expenses</h3>
+            </div>
+            <div class="card-body">
+              @if (visibleMonths().length === 0) {
+                <p class="text-body-secondary text-center py-4 mb-0"><i class="bi bi-inbox me-2" aria-hidden="true"></i>No monthly data for this time range.</p>
+              }
+              <div class="monthly-chart-scroll">
+                <div class="chart-container monthly-chart" [style.min-width.rem]="getMonthlyChartMinWidth()">
+                  <canvas #monthlyChart role="img" aria-label="Paired vertical bar chart of monthly income and expenses"></canvas>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card shadow-sm border-0 bg-body-tertiary">
+            <div class="card-header bg-secondary-subtle border-bottom d-flex flex-wrap justify-content-between align-items-center gap-3 py-3">
+              <h3 class="h6 fw-bold mb-0"><i class="bi bi-wallet2 me-2 text-primary" aria-hidden="true"></i>Balance history by month</h3>
+              <div class="wallet-history-filter">
+                <label for="statsBalanceWallet" class="form-label fw-semibold mb-1">Wallet</label>
+                <select id="statsBalanceWallet" class="form-select form-select-sm" [value]="selectedWalletId()" (change)="onWalletChange($event)">
+                  @for (wallet of availableWallets(); track wallet.ID) {
+                    <option [value]="wallet.ID">{{ wallet.name }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+            <div class="card-body">
+              @if (!selectedWalletHasHistory()) {
+                <p class="text-body-secondary text-center py-4 mb-0"><i class="bi bi-inbox me-2" aria-hidden="true"></i>No balance history found for this wallet.</p>
+              }
+              <div class="chart-container history-chart">
+                <canvas #balanceHistoryChart role="img" aria-label="Line chart of wallet balance history by month"></canvas>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="col-12 col-xl-4">
+        <div class="d-flex flex-column gap-3">
+          <article class="card shadow-sm border-0 bg-body-tertiary">
+            <div class="card-header bg-secondary-subtle border-bottom py-3">
+              <h3 class="h6 fw-bold mb-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span><i class="bi bi-pie-chart-fill me-2 text-danger" aria-hidden="true"></i>Expenses by category</span>
+                <span class="badge bg-danger-subtle text-danger-emphasis">{{ expenseCategoryTotal() | number: '1.2-2' }}</span>
+              </h3>
+            </div>
+            <div class="card-body">
+              @if (expenseCategoryData().length === 0) {
+                <p class="text-body-secondary text-center py-4 mb-0"><i class="bi bi-inbox me-2" aria-hidden="true"></i>No category data available.</p>
+              }
+              <div class="chart-container category-chart">
+                <canvas #expenseCategoryChart role="img" aria-label="Doughnut chart of expenses by category"></canvas>
+              </div>
+            </div>
+          </article>
+
+          <article class="card shadow-sm border-0 bg-body-tertiary">
+            <div class="card-header bg-secondary-subtle border-bottom py-3">
+              <h3 class="h6 fw-bold mb-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span><i class="bi bi-pie-chart me-2 text-success" aria-hidden="true"></i>Income by category</span>
+                <span class="badge bg-success-subtle text-success-emphasis">{{ incomeCategoryTotal() | number: '1.2-2' }}</span>
+              </h3>
+            </div>
+            <div class="card-body">
+              @if (incomeCategoryData().length === 0) {
+                <p class="text-body-secondary text-center py-4 mb-0"><i class="bi bi-inbox me-2" aria-hidden="true"></i>No category data available.</p>
+              }
+              <div class="chart-container category-chart">
+                <canvas #incomeCategoryChart role="img" aria-label="Pie chart of income by category"></canvas>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

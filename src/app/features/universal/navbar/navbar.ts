@@ -33,10 +33,8 @@ export class Navbar{
     { label: 'Recurring Transactions', icon: 'bi-clock-history',  path: '/recurring' },
     { label: 'Transaction History',    icon: 'bi-receipt',        path: '/transactions' },
     { label: 'Account Balances',       icon: 'bi-wallet2',        path: '/wallets' },
-    { label: 'Budget Planning',        icon: 'bi-piggy-bank',     path: '/budgets' },
     { label: 'Category Management',    icon: 'bi-tags',           path: '/categories' },
-    { label: 'Financial Reports',      icon: 'bi-graph-up-arrow', path: '/reports' },
-    { label: 'Settings & Preferences', icon: 'bi-gear-fill',      path: '/settings' },
+    { label: 'Statistics',             icon: 'bi-graph-up-arrow', path: '/statistics' },
     { label: 'Calendar', icon: 'bi-calendar-week',      path: '/calendar' },
   ];
 

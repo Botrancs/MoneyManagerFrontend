@@ -15,6 +15,11 @@ export const routes: Routes = [
   { path: 'categories', component: Categories, canActivate: [authGuard] },
   { path: 'wallets', component: Wallets, canActivate: [authGuard] },
   { path: 'transactions', component: Transactions, canActivate: [authGuard] },
+  {
+    path: 'statistics',
+    loadComponent: () => import('./features/statistics/statistics').then((module) => module.Statistics),
+    canActivate: [authGuard]
+  },
   { path: 'profile', component: Profile, canActivate: [authGuard] },
   { path: 'calendar', component: Calendar, canActivate: [authGuard] },
   { path: 'recurring', component: Recurring, canActivate: [authGuard] },
